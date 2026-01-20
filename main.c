@@ -1,6 +1,5 @@
 #include "main.h"
 #include "uart.h"
-#include "console.h"
 
 /*
  * Define ECHO_ZZZ to have a periodic reminder that this code is polling
