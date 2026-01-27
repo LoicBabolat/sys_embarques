@@ -15,7 +15,7 @@ Board Memory :
 - Code region : le stockage du code
 - Data region : le stockage des variables initialitsées
 - BSS Region : Les variables non initialisées, les process vont l'initialiser à 0
-- Stack Region
+- Stack Region 
 
 Lorsqu'un processeur démarre, il commence par consulter ce qui est à l'adresse 0x0, c'est donc à cet endroit qu'il faut faire rediriger vers l'initialisation du kernel (boot).
 

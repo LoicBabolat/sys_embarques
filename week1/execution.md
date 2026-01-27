@@ -22,7 +22,7 @@ Launch a debug session using two Linux terminal:
 - the other terminal is used to launch GDB
 
 Using `gdb`, you can single step through C code and assembly code.
-Look at the [gdb cheat sheet](./gdb.md) if you need a gdb refresher.
+Look at the [gdb cheat sheet](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/gdb.md) if you need a gdb refresher.
 
 # Understanding the code
 
@@ -127,9 +127,9 @@ void uart_send(void* uart, uint8_t b);
 We can clearly see that the bytes are flowing through the UART0.
 So this is OK if the character encoding is ASCII.
 
-![ASCII Table](./ascii-table.webp)
+![ASCII Table](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/ascii-table.webp)
 
-![ASCII Extended Table](./ascii-extended-table.webp)
+![ASCII Extended Table](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/ascii-extended-table.webp)
 
 You can find some more explanation 
 [here in french](https://www.ascii-code.com/fr)

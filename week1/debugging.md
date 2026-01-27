@@ -5,7 +5,7 @@ As you probably noticed already, you can debug using `gdb` in
 pretty much the same way as you would on a regular Linux machine.
 All the usual commands do work, which is great.
 
-A GDB Cheat Sheet for the basic commands is available [here](gdb.md).
+A GDB Cheat Sheet for the basic commands is available [here](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/gdb.md).
 
 ## Breakpoints
 

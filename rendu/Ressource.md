@@ -9,3 +9,8 @@ The **GNU Debugger** (**GDB**) is a [portable](https://en.wikipedia.org/wiki/Sof
 
 **TP simple introduction à GDB :**
 https://perso.ens-lyon.fr/daniel.hirschkoff/C_Caml/docs/doc_gdb.pdf
+
+#### Hiérarchie de Mémoire
+
+![[Pasted image 20260127133012.png]]
+https://fr.wikipedia.org/wiki/Hi%C3%A9rarchie_de_m%C3%A9moire
