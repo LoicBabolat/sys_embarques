@@ -14,4 +14,3 @@ go back to when your memory will not server you well.
 - [Understanding the build](./build.md)
 - [Understanding the execution](./execution.md)
 - [Advanced debugging](./debugging.md)
-
