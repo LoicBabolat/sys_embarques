@@ -45,4 +45,9 @@ Un noyau de système d'exploitation, ou simplement noyau, ou kernel en anglais, 
 
 #### Linker Script
 https://www.lhandtech.com/post/le-linker-script-l-art-de-l-organisation-memoire
-Le linker script permet de définir précisément ces espaces et où placer chaque élément de notre programme (variables dans la RAM, code dans la flash…).
+Le linker script permet de définir précisément ces espaces et où placer chaque élément de notre programme (variables dans la RAM, code dans la flash…).*
+
+#### Buffer | Mémoire tampon
+[Wikipédia](https://fr.wikipedia.org/wiki/M%C3%A9moire_tampon)
+
+En [informatique](https://fr.wikipedia.org/wiki/Informatique "Informatique"), une **mémoire tampon**, couramment désignée par le terme [anglais](https://fr.wikipedia.org/wiki/Anglais "Anglais") _**buffer**_, est une zone de [mémoire vive](https://fr.wikipedia.org/wiki/M%C3%A9moire_vive "Mémoire vive") ou de disque utilisée pour entreposer temporairement des [données](https://fr.wikipedia.org/wiki/Donn%C3%A9e "Donnée"), notamment entre deux [processus](https://fr.wikipedia.org/wiki/Processus_\(informatique\) "Processus (informatique)") ou matériels ne travaillant pas au même rythme

@@ -34,7 +34,7 @@ An crucial part of the makefile is the linker script.
 Look at the correct linker script for the board `versatile`.
 
 **Question:** explain the different sections
-**Question:** explain why the linker script is "versatile" specific?
+**Question:** explain why the linker script is "versatile" specific ?
 **Question:** make sure they are compatible with the memory map
 
 Go check the memory map in the documentation:
