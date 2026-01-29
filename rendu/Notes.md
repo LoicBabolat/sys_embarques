@@ -35,6 +35,9 @@ Lorsqu'on dit qu'un système est 32bit, c'est que ses [[Glossaire#Word|word]] on
 - [[Ressource]]
 ## Réponse
 
+### Week 1
+#### Build
+
 > What should the configuration of the GNU toolchain and the configuration of the QEMU be correlated ?
 
 GNU Toolchain est ce qui permet de compiler du C et d'utiliser d'autres outils, cependant la GNU toolchain change en fonction de l'architecture du système. Donc si on utilisait différentes configurations, on ne pourrait pas utiliser les outils de la GNU toolchain.
@@ -105,10 +108,7 @@ Cela indique le CPU et la taille de la mémoire (en octet) pour la toolchain GNU
 [nostdlib](https://gcc.gnu.org/onlinedocs/gcc-9.2.0/gcc/Link-Options.html#index-nostdlib)
 Aucune librairie par défaut et aucun startup ne sont passés au linker. Seulement ceux que l'ont spécifies. 
 [ffreestanding](https://gcc.gnu.org/onlinedocs/gcc-9.2.0/gcc/C-Dialect-Options.html#index-ffreestanding-1)
-Lorqu'on cherche à avoir un environnement autonome. Cela d'indiquer au linker que les librairies par défaut ne sont pas disponibles.
-
-
-
+Lorqu'on cherche à avoir un environnement autonome. Cela d'indiquer au linker que les librairies par défaut ne sont pas disponibles.n
 
 See [Language Standards Supported by GCC](https://gcc.gnu.org/onlinedocs/gcc-9.2.0/gcc/Standards.html#Standards), for details of freestanding and hosted environments.
 - what are these flags
@@ -129,13 +129,72 @@ Dans un Makefile, `$@` est une variable automatique qui représente le nom de la
     ```make 
     -include $(wildcard $(BUILD)/*.d)
     ```
+https://www.gnu.org/software/make/manual/make.html#Using-Wildcard-Characters-in-File-Names 
 
-**Question:** why are the different flags given to the linker?
+Les char wildcard permette dans des fichier make qui permet de récupérer des fichiers de manière générique. Pour l'utiliser dans les options d'une commande (-include dans ce cas), il faut utiliser la syntaxe $(wildcard ...).
+Dans notre cas on inclue tous les fichier qui finisse par .d qui sont dans le build, ce sont les fichiers qui contiennent les dépendance à inclure. Ces fichiers n'existent pas avant la compilation, on peut donc pas les inclure plus tôt.
+
+> **Question:** why are the different flags given to the linker?
 
 ```make
   -nostdlib -static
 ```
 
+nostdlib dit au linker de ne pas inclure les librairies santard.
+static permet d'inclure les fichier de manière statique, c'est à dire que même les librairies sont compilé et ajouté au binaire final
+
+> **Question:** what is the "-g" flag given to both the compiler and linker?
+
+
+> **Question:** is the "-g" flag necessary to execute the code?
 
 <p style="color:red;">Faire toutes les question de du fichier build de week1 !!</p>
 
+
+#### Execution
+
+>**Question:** did you understand the exception vector?
+
+
+
+>**Question:** did you understand the BSS section initialization?
+
+>**Question:** did you understand why there is a stack and where it is and
+how it grows?
+
+<p style="color:red;">Temporaire !!! </p>
+
+1. **Exception Vector**
+**Understanding**: Yes, I understand the exception vector. In ARM architectures, the exception vector is a table of addresses that the processor jumps to when specific exceptions or interrupts occur. This is typically located at the start of memory (address 0x00000000 for ARM).
+**Key Points:**
+ - The exception vector contains addresses for handlers like Reset, Undefined Instruction, Software Interrupt (SWI), Prefetch Abort, Data Abort, IRQ, and FIQ.
+- In your startup.s file, you likely have a section that defines these vectors, pointing to appropriate handler functions.
+- The Reset vector is particularly important as it's the first code executed when the system starts.
+
+2. **BSS Section Initialization**
+**Understanding**: Yes, I understand the BSS section initialization. The BSS (Block Started by Symbol) section is used for uninitialized global and static variables.
+**Key Points:**
+- The BSS section doesn't occupy space in the binary file but reserves space in memory at runtime.
+- During startup, the BSS section must be initialized to zero. This is typically done by:
+	1. Defining symbols in the linker script (__bss_start__, __bss_end__) to mark the BSS section boundaries.
+	2. Writing assembly code in startup.s to loop through the BSS section and set all bytes to zero.
+- This initialization is crucial because C/C++ standards require global/static variables to be zero-initialized if not explicitly initialized.
+
+2. **Stack - Location, Purpose, and Growth**
+**Understanding**: Yes, I understand the stack's role, location, and growth direction.
+**Key Points:**
+- Purpose: The stack is used for:
+	- Storing local variables and function arguments
+	- Saving return addresses and processor state during function calls
+	- Temporary storage during interrupt handling
+
+- Location:
+	- The stack is typically placed at the end of RAM (highest memory address) in embedded systems.
+	- In your linker script (versatile.ld), you likely have a definition like: `\_stack\_start = ORIGIN(RAM) + LENGTH(RAM);`
+	- The initial stack pointer is set to this address during startup.
+- Growth Direction:
+	- On ARM architectures, the stack grows downward (from high addresses to low addresses).
+	- This is why the stack pointer is initialized to the highest RAM address and decreases as data is pushed onto the stack.
+- Initialization:
+	- In `startup.s`, you'll typically see code that sets the stack pointer (SP) to the predefined `\_stack\_start` address.
+	- Different processor modes (User, FIQ, IRQ, etc.) may have separate stack pointers.
