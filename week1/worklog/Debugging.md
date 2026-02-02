@@ -132,7 +132,7 @@ go through the hardware exception vector at the address 0x0000-0000.
 0x3C  fiq_handler_addr: .word _fiq_handler
 ```
 
-When does that happen? 
+When does that happen ?
 - undefined instruction exception
   - the execution strays somewhere where it is not valid assembly code,
     but the address range is valid memory
@@ -203,7 +203,7 @@ _data_abort_handler () at exception.s:89
 
 Here you go, you just debugged through a hardware exception!
 
-Keep single stepping until the infinite loop at the end of the function
+Keepstep single stepping until the infinite loop at the end of the function
 
 ```armasm
   1: b 1b // loop for debug
