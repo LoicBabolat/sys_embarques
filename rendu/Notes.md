@@ -198,3 +198,48 @@ how it grows?
 - Initialization:
 	- In `startup.s`, you'll typically see code that sets the stack pointer (SP) to the predefined `\_stack\_start` address.
 	- Different processor modes (User, FIQ, IRQ, etc.) may have separate stack pointers.
+
+
+> **Question:** explain the above loop.
+
+C'est un boucle infinie. On défini une variable c pour stocké les character que l'on va recevoir avec uart_receive.
+Ensuite on stocke la valeur reçu via une interface UART, UART0 dans notre cas. Si cette valeur ne contenait aucun byte, alors on saute à la prochaine itération.
+S'il y avait un byte, on regarde si le byte est égale à 13, qui est la valeur décimal d'un retour chariot en ASCII, alors on envoie \r et \n qui permette de faire un retour chariot.
+Si la valeur est différente de 13, on envoie la valeur de via uart_send.
+
+> **Question:** what are the bytes flowing back and forth through the UART0? 
+
+Les bytes reçuent sont ceux que l'on rentre par le terminal, ils sont lu un par un.
+Ensuite on renvoie le même character avec uart_send, sauf pour \r qui devient \r\n.
+
+> **Question:** what is the printing of "Zzzz...." telling you? 
+
+Qu'il y a eu 50 millions de tours d'horloge sans que l'on rentre un character non vide.
+
+
+#### Debugging
+
+> **Question:** explain why the `kernel.elf` is larger than the `kernel.bin`
+
+- ELF File (`kernel.elf`)
+	- **Format**: Executable and Linkable Format (ELF)
+	- **Purpose**: Contains debugging information, symbol tables, and metadata
+	- **Size**: Larger because it includes:
+	  - Debugging symbols (function names, variable names, line numbers)
+	  - Symbol tables for linking and debugging
+	  - Section headers and program headers
+	  - Relocation information
+	  - Other metadata needed for debugging and analysis
+
+- Binary File (`kernel.bin`)
+	- **Format**: Raw binary format
+	- **Purpose**: Contains only the executable code and data
+	- **Size**: Smaller because it contains only:
+	  - The actual machine code that will be executed
+	  - Initialized data sections
+	  - No debugging information or metadata
+
+> **Question:** explain the code in the function `check_memory`
+
+Cette fonciton sert à vérifier la dernière la plus haute adresse utilisé reste inférieur à l'adresse maximum possible dans le système. 
+Si on dépasse, alors on passe la main à la fonction panic qui doit mettre en veille le processeur avant qu'il soit à nouveau accessible, mais pour l'instant elle n'est pas implémentée
