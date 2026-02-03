@@ -209,3 +209,15 @@ Cette fonciton sert à vérifier la dernière la plus haute adresse utilisé res
 Si on dépasse, alors on passe la main à la fonction panic qui doit mettre en veille le processeur avant qu'il soit à nouveau accessible, mais pour l'instant elle n'est pas implémentée
 
 # Week 2
+
+## A faire
+
+1. add stack (irs) (linker script)
+2. Integrate isr h/c/s
+3. suite
+	- struct handler & cookies
+	- isr.c
+4. Turn on interrupt
+	1. UART -> vérifier que UART demande bien l'interrupt avant de passer à la suite
+	2. VIC -> Pareil que UART
+	3. CPU

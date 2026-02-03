@@ -12,7 +12,6 @@ Console:
 - relative cursor moves
 - colors
 - cursor hide/show
-- 
 
 Game screen or console? 
 Both? Probably.
@@ -81,7 +80,7 @@ Oops, to get it back, the simpler is to type `reset`, like this:
     $ reset
 
 OK, enough simple fun, let's get back to our project and 
-using our terminal, from our code running on the Versatile Board.
+using our terminal, from our code running on the Versatile Board./
 
 First, let's convince ourselves that we do have a 
 terminal with no echo, that the echo comes from our code.
@@ -115,7 +114,7 @@ Modify the code of the function `_start` like this:
 Now `make run`, type different letter keys on the keyboard, look at the ASCII table
 and locate the printed ASCII codes that they corresponds to the typed letters.
 
-![ASCII Table](./ascii-table.webp)
+![ASCII Table](../../week1/worklog/ascii-table.webp)
 
 By the way, how come the function `kprintf` prints to the terminal? 
 It must send bytes through the UART0, right?
@@ -143,7 +142,7 @@ So that is interesting, let's try to control our terminal programmatically.
 ## Control Sequences
 
 So what can we control?
-  
+
 - clear screen: 27 91 'H' 27 91 '2' 'J'  
 - cursor hide: 27 91 '?' '2' '5' 'l'
 - cursor show: 27 91 '?' '2' '5' 'h'
@@ -173,12 +172,12 @@ or multiple digits, like "2", "12", but not like "04"
 
 The following cursor commands may work for you:
 
-- ESC[nA  # cursor up n rows
-- ESC[nB  # cursor down n rows
-- ESC[nC  # cursor forward n columns
-- ESC[nD  # cursor back n columns
-- ESC[s   # save cursor position
-- ESC[u   # restore cursor position
+- ESC\[nA  # cursor up n rows
+- ESC\[nB  # cursor down n rows
+- ESC\[nC  # cursor forward n columns
+- ESC\[nD  # cursor back n columns
+- ESC\[s   # save cursor position
+- ESC\[u   # restore cursor position
 
 with ESC=27=\033, the escape code.
 

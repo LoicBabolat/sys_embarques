@@ -29,3 +29,7 @@ Lorsqu'un processeur démarre, il commence par consulter ce qui est à l'adresse
 Lorsqu'on dit qu'un système est 32bit, c'est que ses [[Glossaire#Word|word]] ont une taille de 32 bit. Voir pour des précisions [ici](https://www.reddit.com/r/computerscience/comments/19e4nzy/how_exactly_do_8bit16bit_32bit_etc_cpus_differ/?show=original).
 
 # Week 2
+
+
+# Week 3
+

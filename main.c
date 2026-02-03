@@ -48,26 +48,29 @@ void _start() {
   int count = 0;
   while (1) {
     uint8_t c;
-#ifdef ECHO_ZZZ
-    while (0 == uart_receive(UART0, &c)) {
-      count++;
-      if (count > 50000000) {
-        uart_send_string(UART0, "\n\rZzzz....\n\r");
-        count = 0;
-      }
-    }
-#else
     if (0==uart_receive(UART0,&c))
       continue;
-#endif
-    if (c == 13) {
-      uart_send(UART0, '\r');
-      uart_send(UART0, '\n');
-    } else {
-      uart_send(UART0, c);
-    }
+    kprintf("%d ",c);
+// #ifdef ECHO_ZZZ
+//     while (0 == uart_receive(UART0, &c)) {
+//       count++;
+//       if (count > 50000000) {
+//         uart_send_string(UART0, "\n\rZzzz....\n\r");
+//         count = 0;
+//       }
+//     }
+// #else
+//     if (0==uart_receive(UART0,&c))
+//       continue;
+// #endif
+//     if (c == 13) {
+//       uart_send(UART0, '\r');
+//       uart_send(UART0, '\n');
+//     } else {
+//       uart_send(UART0, c);
+//     }
+//   }
+// }
   }
 }
-
-
 
