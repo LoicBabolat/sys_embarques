@@ -32,7 +32,7 @@ void check_memory() {
 }
 
 int ms_to_cycle(int ms) {
-  return ms * 1000;
+  return ms * 1000; // Based on the wait function
 }
 
 /**
@@ -53,15 +53,19 @@ void _start() {
 
   int cycleCounter = 0;
   uint8_t escMode = 0; // 0: normal, 1: received an esc char, 2: received an esc char followed by a [ char
+  uint8_t cursorVisible = 1; // 1: visible, 0: hidden
 
 while (1) {
 
-  if(cycleCounter == ms_to_cycle(500)) {
+  if(cycleCounter == ms_to_cycle(400) && cycleCounter == 1 || cycleCounter == ms_to_cycle(800)) {
     cycleCounter = 0;
-    kprintf("%c", 32);
-    kprintf("%c", 8);
-    wait();
-    echo_cursor();
+    if(cursorVisible) {
+      clear_cursor();
+      cursorVisible = 0;
+    } else {
+      echo_cursor();
+      cursorVisible = 1;
+    }
   }
   cycleCounter++;
 
