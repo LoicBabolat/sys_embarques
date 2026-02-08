@@ -1,5 +1,6 @@
 #include "main.h"
 #include "uart.h"
+#include "console.h"
 
 /*
  * Define ECHO_ZZZ to have a periodic reminder that this code is polling
@@ -30,6 +31,10 @@ void check_memory() {
     panic();
 }
 
+int ms_to_cycle(int ms) {
+  return ms * 1000;
+}
+
 /**
  * This is the C entry point, upcalled once the hardware has been setup properly
  * in assembly language, see the startup.s file.
@@ -44,33 +49,52 @@ void _start() {
 
   uart_send_string(UART0, "\nHello world!\n");
 
-  int i = 0;
-  int count = 0;
-  while (1) {
-    uint8_t c;
+  console_init(NULL);
+
+  int cycleCounter = 0;
+  uint8_t escMode = 0; // 0: normal, 1: received an esc char, 2: received an esc char followed by a [ char
+
+while (1) {
+
+  if(cycleCounter == ms_to_cycle(500)) {
+    cycleCounter = 0;
+    kprintf("%c", 32);
+    kprintf("%c", 8);
+    wait();
+    echo_cursor();
+  }
+  cycleCounter++;
+
+  uint8_t c;
     if (0==uart_receive(UART0,&c))
       continue;
-    kprintf("%d ",c);
-// #ifdef ECHO_ZZZ
-//     while (0 == uart_receive(UART0, &c)) {
-//       count++;
-//       if (count > 50000000) {
-//         uart_send_string(UART0, "\n\rZzzz....\n\r");
-//         count = 0;
-//       }
-//     }
-// #else
-//     if (0==uart_receive(UART0,&c))
-//       continue;
-// #endif
-//     if (c == 13) {
-//       uart_send(UART0, '\r');
-//       uart_send(UART0, '\n');
-//     } else {
-//       uart_send(UART0, c);
-//     }
-//   }
-// }
-  }
+    else if (c == 27 || c == 91) {
+      if(escMode == 1){
+        escMode = 2;
+      } else {
+        escMode = 1;  
+      }
+    }
+    else if (escMode == 2) {
+      switch (c) {
+        case 65:
+          cursor_up();
+          break;
+        case 66:
+          cursor_down();
+          break;
+        case 67:
+          cursor_right();
+          break;
+        case 68:
+          cursor_left();
+          break;
+        default:
+          kprintf("Received an unknown escape sequence: ESC [ %c", c);
+      }
+      escMode = 0;
+    }
+    else{
+      console_echo(c);}
 }
-
+}

@@ -16,8 +16,8 @@
  * If it is the case, we suggest that you use a smaller
  * ncols, like 79 instead of 80, to avoid this wrapping-around policy.
  */
-#define NCOLS 80
-#define NROWS 24
+#define NCOLS 212
+#define NROWS 47
 
 // the reset color resets both the ink and background colors.
 #define COLOR_RESET 0
@@ -98,5 +98,8 @@ void console_init(void (*callback)(char*));
  *   - ctrl-c to clear the terminal
  */
 void console_echo(uint8_t byte);
+
+void echo_cursor();
+void clear_cursor();
 
 #endif /* _CONSOLE_H_ */

@@ -47,12 +47,12 @@ to the UART0.
 ## Terminal Discovery
 
 A terminal has a keyboard and a screen. 
-- Reading from the UART0, you receive bytes sent by the keyboard. 
+- Reading from the UART0, you receive bytes sent by the keyboard.
 - Writing to the UART0, you are sending bytes to the screen.
 
 These bytes are an encoding for characters and commands:
 - characters are ASCII-encoded
-- commands are encoded with the prefix "ESC[" 
+- commands are encoded with the prefix "ESC\[" 
   which is the byte sequence: 27,91
 
 For fun, in a regular shell terminal, under Linux, you can try the following:
@@ -61,7 +61,7 @@ For fun, in a regular shell terminal, under Linux, you can try the following:
 
     $ echo -e "\033[H\033[2J"
 
-Nota Bene: "\033[" is the byte sequence 27,91
+Nota Bene: "\033\[" is the byte sequence 27,91
 
 The terminal supports colors, foreground and background colors:
 
@@ -242,10 +242,9 @@ the cursor managed in hardware by the terminal.
 **Do not use yet the console callback, provide a function that does nothing.**
 
 - hide the terminal blinking cursor.
-- let's make our own blinking cursor with '_' 
+- let's make our own blinking cursor with \'\_\' 
   or pick a shape from the extended ASCII encoding
-  or even more fun do a rotating star, 
-  using the following sequence of characters:
+  or even more fun do a rotating star, using the following sequence of characters:
 
      char chars[8]= { '|', '/', '-', '\\', '|', '/', '-', '\\', };
 
