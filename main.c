@@ -35,6 +35,26 @@ int ms_to_cycle(int ms) {
   return ms * 1000; // Based on the wait function
 }
 
+void da_vinci_callback(char* line) {
+    int original_row, original_col;
+    cursor_position(&original_row, &original_col);
+
+    cursor_at(original_row + 1, 1);
+
+    kprintf("Da Vinci says: ");
+
+    int length = 0;
+    while (line[length] != '\0' && length < MAX_STRING_LENGTH) {
+        length++;
+    }
+
+    for (int i = length - 1; i >= 0; i--) {
+        kprintf("%c", line[i]);
+    }
+
+    kprintf("\r\n");
+}
+
 /**
  * This is the C entry point, upcalled once the hardware has been setup properly
  * in assembly language, see the startup.s file.
@@ -49,7 +69,7 @@ void _start() {
 
   uart_send_string(UART0, "\nHello world!\n");
 
-  console_init(NULL);
+  console_init(da_vinci_callback);
 
   int cycleCounter = 0;
   uint8_t escMode = 0; // 0: normal, 1: received an esc char, 2: received an esc char followed by a [ char

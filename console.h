@@ -42,6 +42,8 @@
 #define BG_CYAN (CYAN+10)
 #define BG_WHITE (WHITE+10)
 
+#define MAX_STRING_LENGTH 80
+
 /*
  * Functions to move the cursor from its current position
  */
@@ -98,6 +100,8 @@ void console_init(void (*callback)(char*));
  *   - ctrl-c to clear the terminal
  */
 void console_echo(uint8_t byte);
+
+void console_newline(uint8_t row);
 
 void echo_cursor();
 void clear_cursor();
