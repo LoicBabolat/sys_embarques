@@ -6,44 +6,42 @@ int rowPos = 1, colPos = 1;
 uint8_t currPosValue = 0;
 
 void cursor_left() {
-    if(colPos > 1) {
-        clear_cursor();
-        kprintf("\033[D");
-        colPos--;
-    }
+    cursor_at(rowPos, colPos - 1);
 }
 
 void cursor_right() {
-    if(colPos < NCOLS) {
-        clear_cursor();
-        kprintf("\033[C");
-        colPos++;
-    }
+    cursor_at(rowPos, colPos + 1);
 }
 
 void cursor_down() {
-    if(rowPos < NROWS) {
-        clear_cursor();
-        kprintf("\033[B");
-        rowPos++;
-    }
+    cursor_at(rowPos + 1, colPos);
 }
 
 void cursor_up() {
-    if(rowPos > 1) {
-        clear_cursor();
-        kprintf("\033[A");
-        rowPos--;
-    }
+    cursor_at(rowPos - 1, colPos);
 }
 
 void cursor_at(int row, int col) {
-    if(row < 0 || row >= NROWS || col < 0 || col >= NCOLS) {
+    
+    while(col > NCOLS) {
+        col -= NCOLS;
+        row++;
+    }
+
+    while(col < 1) {
+        col += NCOLS;
+        row--;
+    }
+    
+    if(row < 1 || row > NROWS || col < 1 || col > NCOLS) {
         return;
     }
-    kprintf("\033[%d;%dH", row, col);
+    
     rowPos = row;
     colPos = col;
+
+    clear_cursor();
+    kprintf("\033[%d;%dH", row, col);
 }
 
 void cursor_position(int* row, int* col) {
@@ -75,15 +73,19 @@ void console_init(void (*callback)(char*)) {
 }
 
 void console_echo(uint8_t byte) {
-    if(byte > 31 && byte < 127)
+    if(byte > 31 && byte < 127){
         kprintf("%c", byte);
+        cursor_right();
+    }
     else if(byte == 127) { // delete or backspace
         kprintf("%c", 8);
         kprintf("%c", 32);
         kprintf("%c", 8);
+        cursor_left();
     }
     else if(byte == 13) { // carriage return
         kprintf("\r\n");
+        cursor_at(rowPos + 1, 1);
     }
     else
         kprintf("Received a non-printable character: %d", byte);
