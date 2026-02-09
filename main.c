@@ -71,22 +71,22 @@ void _start() {
 
   console_init(da_vinci_callback);
 
-  int cycleCounter = 0;
-  uint8_t cursorVisible = 1; // 1: visible, 0: hidden
+  // int cycleCounter = 0;
+  // uint8_t cursorVisible = 1; // 1: visible, 0: hidden
 
 while (1) {
 
-  if(cycleCounter == ms_to_cycle(400) && cycleCounter == 1 || cycleCounter == ms_to_cycle(800)) {
-    cycleCounter = 0;
-    if(cursorVisible) {
-      clear_cursor();
-      cursorVisible = 0;
-    } else {
-      echo_cursor();
-      cursorVisible = 1;
-    }
-  }
-  cycleCounter++;
+  // if(cycleCounter == ms_to_cycle(400) && cycleCounter == 1 || cycleCounter == ms_to_cycle(800)) {
+  //   cycleCounter = 0;
+  //   if(cursorVisible) {
+  //     clear_cursor();
+  //     cursorVisible = 0;
+  //   } else {
+  //     echo_cursor();
+  //     cursorVisible = 1;
+  //   }
+  // }
+  // cycleCounter++;
 
   uint8_t c;
     console_echo(c);

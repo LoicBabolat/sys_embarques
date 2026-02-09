@@ -80,8 +80,8 @@ void console_newline(uint8_t row) {
 
 void console_init(void (*callback)(char*)) {
     line_callback = callback;
-    cursor_hide();
-    echo_cursor();
+    // cursor_hide();
+    // echo_cursor();
     console_clear();
     
     console_newline(rowPos);
