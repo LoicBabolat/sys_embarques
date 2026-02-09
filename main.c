@@ -72,7 +72,6 @@ void _start() {
   console_init(da_vinci_callback);
 
   int cycleCounter = 0;
-  uint8_t escMode = 0; // 0: normal, 1: received an esc char, 2: received an esc char followed by a [ char
   uint8_t cursorVisible = 1; // 1: visible, 0: hidden
 
 while (1) {
@@ -90,35 +89,6 @@ while (1) {
   cycleCounter++;
 
   uint8_t c;
-    if (0==uart_receive(UART0,&c))
-      continue;
-    else if (c == 27 || c == 91) {
-      if(escMode == 1){
-        escMode = 2;
-      } else {
-        escMode = 1;  
-      }
-    }
-    else if (escMode == 2) {
-      switch (c) {
-        case 65:
-          cursor_up();
-          break;
-        case 66:
-          cursor_down();
-          break;
-        case 67:
-          cursor_right();
-          break;
-        case 68:
-          cursor_left();
-          break;
-        default:
-          kprintf("Received an unknown escape sequence: ESC [ %c", c);
-      }
-      escMode = 0;
-    }
-    else{
-      console_echo(c);}
-}
+    console_echo(c);
+  }
 }

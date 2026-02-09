@@ -4,6 +4,8 @@
 
 int rowPos = 1, colPos = 1;
 
+uint8_t escMode = 0; // 0: normal, 1: received an esc char, 2: received an esc char followed by a [ char
+
 char line_buffer[80];
 int string_pos = 0;
 void (*line_callback)(char*) = NULL;
@@ -86,39 +88,68 @@ void console_init(void (*callback)(char*)) {
 }
 
 void console_echo(uint8_t byte) {
-
-    if (byte == 13) { // Enter key
-        kprintf("\r\n");
-        rowPos++;
-        colPos = 1;
-
-        // Null-terminate the line
-        line_buffer[string_pos] = '\0';
-        string_pos = 0;
-
-        if (line_callback) {
-            line_callback(line_buffer);
-        }
-
-        echo_cursor();
-        console_newline(rowPos + 1);
-    }
-    else if (byte == 127 || byte == 8) { // Backspace
-        if (string_pos > 0) {
-            string_pos--;
-            colPos--;
-            kprintf("\b \b");
-        }
-    }
-    else if (byte >= 32 && byte < 127) { // Printable character
-        if (string_pos < MAX_STRING_LENGTH - 1) {
-            line_buffer[string_pos++] = byte;
-            kprintf("%c", byte);
-            colPos++;
-        }
+    if (0==uart_receive(UART0,&byte))
+      return;
+    else if (escMode == 2) {
+      switch (byte) {
+        case 65:
+          cursor_up();
+          break;
+        case 66:
+          cursor_down();
+          break;
+        case 67:
+          cursor_right();
+          break;
+        case 68:
+          cursor_left();
+          break;
+        default:
+          kprintf("Received an unknown escape sequence: ESC [ %c", byte);
+      }
+      escMode = 0;
     }
     else {
-        kprintf("Received non-printable: %d", byte);
+        if (byte == 27 || byte == 91) {
+        if(escMode == 1){
+            escMode = 2;
+        } else {
+            escMode = 1;  
+        }
+        }
+        else if (byte == 13) { // Enter key
+            kprintf("\r\n");
+            rowPos++;
+            colPos = 1;
+
+            // Null-terminate the line
+            line_buffer[string_pos] = '\0';
+            string_pos = 0;
+
+            if (line_callback) {
+                line_callback(line_buffer);
+            }
+
+            echo_cursor();
+            console_newline(rowPos + 1);
+        }
+        else if (byte == 127 || byte == 8) { // Backspace
+            if (string_pos > 0) {
+                string_pos--;
+                colPos--;
+                kprintf("\b \b");
+            }
+        }
+        else if (byte >= 32 && byte < 127) { // Printable character
+            if (string_pos < MAX_STRING_LENGTH - 1) {
+                line_buffer[string_pos++] = byte;
+                kprintf("%c", byte);
+                colPos++;
+            }
+        }
+        else {
+            kprintf("Received non-printable: %d", byte);
+        }
     }
 }
 
