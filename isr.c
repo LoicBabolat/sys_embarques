@@ -1,7 +1,7 @@
 #include "main.h"
 #include "isr.h"
-
 #include "isr-mmio.h"
+#include "uart.h"
 
 extern void _irqs_setup(void);
 extern void _irqs_enable(void);
@@ -29,21 +29,23 @@ struct handler_t {
 struct handler_t handlers[NIRQS];
 
 void isr_handler() {
-    uint32_t irqs = vic_load_irqs();
-    for (uint32_t i=0 ; i<32 ; i++) {
-        struct handler_t* handler;
-        handler = &handlers[i];
-        if (irqs & (1<<i))
-            handler->callback(handler->cookie);
-    }
-    vic_ack_irqs(irqs);
-    return;
+    // uint32_t irqs = vic_load_irqs();
+    // for (uint32_t i=0 ; i<32 ; i++) {
+    //     struct handler_t* handler;
+    //     handler = &handlers[i];
+    //     if (irqs & (1<<i))
+    //         handler->callback(handler->cookie);
+    // }
+    // vic_ack_irqs(irqs);
+    // return;
 }
 /*
  * Enable the given interrupt,
  * like UART0_IRQ
  */
-void irq_enable(uint32_t irq,void(*callback)(uint32_t,void*),void*cookie){};
+void irq_enable(uint32_t irq,void(*callback)(uint32_t,void*),void*cookie){
+    uart_irq_enable(UART0);
+};
 
 /*
  * Disable the given interrupt,

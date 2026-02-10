@@ -17,6 +17,10 @@
 #define UART1 (void*)0x101f2000
 #define UART2 (void*)0x101f3000
 
+void uart_irq_enable(void* uart);
+void uart_irq_disable(void* uart);
+void uart_irq_clear(void* uart);
+
 /*
  * Receive a byte from the given uart, this is a non-blocking call.
  * Returns 0 if there are no byte available.

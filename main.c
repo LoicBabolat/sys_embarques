@@ -75,7 +75,7 @@ void _start() {
 
   irqs_setup();
 
-  irq_enable(UART0_IRQ, console_interrupt_handler, NULL);
+  irq_enable(UART0_IRQ, NULL, NULL);
 
   irqs_enable();
 

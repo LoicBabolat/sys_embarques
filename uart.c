@@ -30,6 +30,27 @@
 #define UART_RXFE (1<<4)
 #define UART_BUSY (1<<3)
 
+// To handle interrupts, we need to use the following registers:
+#define UART_IMSC 0x38
+#define UART_RIS 0x3C
+#define UART_MIS 0x40
+#define UART_ICR 0x44
+
+#define UART_TXIM (1<<5)
+#define UART_RXIM (1<<4)
+
+void uart_irq_enable(void* uart) {
+  mmio_write32(uart, UART_IMSC, UART_TXIM | UART_RXIM); // Enable TXIM and RXIM interrupts
+};
+
+void uart_irq_disable(void* uart){
+  mmio_write32(uart, UART_IMSC, 0); // Disable all UART interrupts
+};
+
+void uart_irq_clear(void* uart){
+  mmio_write32(uart, UART_ICR, UART_TXIM | UART_RXIM); // Clear TXIM and RXIM interrupts
+};
+
 /*
  * See "uart.h"
  */
