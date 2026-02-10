@@ -119,3 +119,19 @@ _irqs_disable:
 	.endfunc
 
 
+.global _isr
+	.func _isr
+_isr_handler:
+    /* Adjust return address (Cortex-A8 pipeline requires this) */
+    sub lr, lr, #4
+
+    /* Save registers to stack (including lr for return) */
+    stmfd sp!, {r0-r12, lr}
+
+    /* Call the C interrupt handler */
+    bl isr_handler
+
+    /* Restore registers and return */
+    ldmfd sp!, {r0-r12, pc}^
+    .size   _isr_handler, . - _isr_handler
+	.endfunc

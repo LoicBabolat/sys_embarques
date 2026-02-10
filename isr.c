@@ -20,6 +20,25 @@ void irqs_disable(){
 void wfi(void){
     _wfi();
 };
+
+struct handler_t {
+    void (*callback)(void*);
+    void* cookie;
+};
+
+struct handler_t handlers[NIRQS];
+
+void isr_handler() {
+    uint32_t irqs = vic_load_irqs();
+    for (uint32_t i=0 ; i<32 ; i++) {
+        struct handler_t* handler;
+        handler = &handlers[i];
+        if (irqs & (1<<i))
+            handler->callback(handler->cookie);
+    }
+    vic_ack_irqs(irqs);
+    return;
+}
 /*
  * Enable the given interrupt,
  * like UART0_IRQ

@@ -1,6 +1,8 @@
 #include "main.h"
 #include "uart.h"
 #include "console.h"
+#include "isr.h"
+#include "isr-mmio.h"
 
 /*
  * Define ECHO_ZZZ to have a periodic reminder that this code is polling
@@ -71,6 +73,12 @@ void _start() {
 
   console_init(da_vinci_callback);
 
+  irqs_setup();
+
+  irq_enable(UART0_IRQ, console_interrupt_handler, NULL);
+
+  irqs_enable();
+
   // int cycleCounter = 0;
   // uint8_t cursorVisible = 1; // 1: visible, 0: hidden
 
@@ -88,7 +96,9 @@ void _start() {
     // }
     // cycleCounter++;
 
-    uint8_t c;
-    console_echo(c);
+    wfi();
+
+    // uint8_t c;
+    // console_echo(c);
   }
 }
