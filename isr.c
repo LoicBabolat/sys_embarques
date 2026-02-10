@@ -44,11 +44,49 @@ void isr_handler() {
  * like UART0_IRQ
  */
 void irq_enable(uint32_t irq,void(*callback)(uint32_t,void*),void*cookie){
-    uart_irq_enable(UART0);
+
+    switch (irq)
+    {
+    case UART0_IRQ:
+        uart_irq_enable(UART0); 
+        mmio_write32((void*)VIC_BASE_ADDR, VICINTENABLE, UART0_IRQ_MASK);
+        break;
+    
+    case UART1_IRQ:
+        uart_irq_enable(UART1); 
+        mmio_write32((void*)VIC_BASE_ADDR, VICINTENABLE, UART1_IRQ_MASK);
+        break;
+    
+    case UART2_IRQ:
+        uart_irq_enable(UART2);
+        mmio_write32((void*)VIC_BASE_ADDR, VICINTENABLE, UART2_IRQ_MASK);
+    default:
+        break;
+    }
+
 };
 
 /*
  * Disable the given interrupt,
  * like UART0_IRQ
  */
-void irq_disable(uint32_t irq){};
+void irq_disable(uint32_t irq){
+    switch (irq)
+    {
+    case UART0_IRQ:
+        uart_irq_disable(UART0); 
+        mmio_write32((void*)VIC_BASE_ADDR, VICINTCLEAR, UART0_IRQ_MASK);
+        break;
+    
+    case UART1_IRQ:
+        uart_irq_disable(UART1); 
+        mmio_write32((void*)VIC_BASE_ADDR, VICINTCLEAR, UART1_IRQ_MASK);
+        break;
+    
+    case UART2_IRQ:
+        uart_irq_disable(UART2);
+        mmio_write32((void*)VIC_BASE_ADDR, VICINTCLEAR, UART2_IRQ_MASK);
+    default:
+        break;
+    }
+};

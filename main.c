@@ -57,6 +57,10 @@ void da_vinci_callback(char* line) {
     kprintf("\r\n");
 }
 
+void test_callback(uint32_t irq, void* cookie) {
+  kprintf("Test callback called :%d\n", irq);
+}
+
 /**
  * This is the C entry point, upcalled once the hardware has been setup properly
  * in assembly language, see the startup.s file.
@@ -75,7 +79,7 @@ void _start() {
 
   irqs_setup();
 
-  irq_enable(UART0_IRQ, NULL, NULL);
+  irq_enable(UART0_IRQ, test_callback, NULL);
 
   irqs_enable();
 
