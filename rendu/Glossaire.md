@@ -51,3 +51,22 @@ Le linker script permet de définir précisément ces espaces et où placer chaq
 [Wikipédia](https://fr.wikipedia.org/wiki/M%C3%A9moire_tampon)
 
 En [informatique](https://fr.wikipedia.org/wiki/Informatique "Informatique"), une **mémoire tampon**, couramment désignée par le terme [anglais](https://fr.wikipedia.org/wiki/Anglais "Anglais") _**buffer**_, est une zone de [mémoire vive](https://fr.wikipedia.org/wiki/M%C3%A9moire_vive "Mémoire vive") ou de disque utilisée pour entreposer temporairement des [données](https://fr.wikipedia.org/wiki/Donn%C3%A9e "Donnée"), notamment entre deux [processus](https://fr.wikipedia.org/wiki/Processus_\(informatique\) "Processus (informatique)") ou matériels ne travaillant pas au même rythme
+
+## Hiérarchie de Mémoire
+
+![[Pasted image 20260127133012.png]]
+https://fr.wikipedia.org/wiki/Hi%C3%A9rarchie_de_m%C3%A9moire
+
+Pour des raisons économiques, les mémoires sont en général divisées en plusieurs familles traitées, la plupart du temps, différemment par le [système d'exploitation](https://fr.wikipedia.org/wiki/Syst%C3%A8me_d%27exploitation "Système d'exploitation"). Par ordre de rapidité, on peut distinguer :
+
+- ### [Registre de processeur](https://fr.wikipedia.org/wiki/Registre_de_processeur "Registre de processeur") : 
+  intégré au processeur. Ce type de mémoire est très rapide (temps d'accès du même ordre de grandeur qu'un cycle de processeur) mais aussi très cher et est donc réservé à une très faible quantité de données (capacité de quelques dizaines d'octets). Il est utilisé pour stocker les instructions lors de l'exécution d'un programme et les données sur lesquelles opèrent les instructions exécutées par la machine
+
+- ### [Mémoire cache](https://fr.wikipedia.org/wiki/M%C3%A9moire_cache "Mémoire cache") : 
+  Il s'agit d'une mémoire intermédiaire entre la mémoire centrale et le processeur, de type [SRAM](https://fr.wikipedia.org/wiki/M%C3%A9moire_vive_statique "Mémoire vive statique"). Elle sert à conserver un court instant des informations fréquemment consultées. Les technologies des mémoires caches visent à accélérer la vitesse des opérations de consultation. En effet, le débit de la mémoire centrale est très lent par rapport au débit requis par le processeur. En plaçant les informations en avance dans le cache, on accélère la vitesse de lecture des informations par le processeur. La mémoire de cache a une très grande vitesse, et un coût élevé pour une faible capacité de stockage ;
+
+- ### Mémoire centrale :
+  [Mémoire vive (RAM)](https://fr.wikipedia.org/wiki/M%C3%A9moire_vive "Mémoire vive"), espace principal de stockage du [microprocesseur](https://fr.wikipedia.org/wiki/Microprocesseur "Microprocesseur"), mais dont le contenu disparaît lors de la mise hors tension de l'ordinateur. La RAM peut être de type [DRAM](https://fr.wikipedia.org/wiki/M%C3%A9moire_vive_dynamique "Mémoire vive dynamique") ou [SRAM](https://fr.wikipedia.org/wiki/M%C3%A9moire_vive_statique "Mémoire vive statique"), selon qu'elle doit ou non être rafraichie périodiquement. La SRAM, qui n'a pas besoin d'être rafraîchie, est plus rapide, mais aussi plus coûteuse ;
+
+- ### [Mémoire de masse](https://fr.wikipedia.org/wiki/M%C3%A9moire_de_masse "Mémoire de masse") ou mémoire de stockage :
+  [mémoire non volatile](https://fr.wikipedia.org/wiki/M%C3%A9moire_non_volatile "Mémoire non volatile"), de grande capacité (plusieurs centaines de Mo à plusieurs centaines de Go), sert à stocker à long terme des grandes quantités d'informations. La mémoire de masse est très lente (temps d'accès de l'ordre de la dizaine de millisecondes pour un disque magnétique. Les technologies les plus courantes de mémoires de masse sont électromécaniques, elles visent à obtenir une capacité de stockage élevée à faible coût et ont généralement une vitesse inférieure aux autres mémoires. Les [disques durs](https://fr.wikipedia.org/wiki/Disque_dur "Disque dur"), [bandes magnétiques](https://fr.wikipedia.org/wiki/Bande_magn%C3%A9tique "Bande magnétique"), [SSD](https://fr.wikipedia.org/wiki/SSD "SSD") ou [CD/DVD](https://fr.wikipedia.org/wiki/Disque_optique "Disque optique") sont des mémoires de masse ;
