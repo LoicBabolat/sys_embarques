@@ -37,7 +37,9 @@ void isr_handler() {
     //         handler->callback(handler->cookie);
     // }
     // vic_ack_irqs(irqs);
-    // return;
+    kprintf("Interrupt received!\n");
+
+    return;
 }
 /*
  * Enable the given interrupt,

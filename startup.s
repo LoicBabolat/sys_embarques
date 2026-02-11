@@ -44,4 +44,3 @@ _reset_handler:
 
 _halt:
 	b	_halt
-

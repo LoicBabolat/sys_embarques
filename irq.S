@@ -118,9 +118,9 @@ _irqs_disable:
     .size   _irqs_disable, . - _irqs_disable
 	.endfunc
 
-
-.global _isr
-	.func _isr
+    
+.global _isr_handler
+	.func _isr_handler
 _isr_handler:
     /* Adjust return address (Cortex-A8 pipeline requires this) */
     sub lr, lr, #4

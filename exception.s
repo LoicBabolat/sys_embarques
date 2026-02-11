@@ -39,9 +39,6 @@ unused_handler_addr: .word _unused_handler
 irq_handler_addr: .word _isr_handler
 fiq_handler_addr: .word _fiq_handler
 
-_isr_handler:
-    b _isr_handler
-
 _unused_handler:
     b _unused_handler // unused interrupt occurred
 
