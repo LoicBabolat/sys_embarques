@@ -21,25 +21,25 @@ void wfi(void){
     _wfi();
 };
 
-struct handler_t {
-    void (*callback)(void*);
+struct handler {
+    void (*callback)(uint32_t, void*);
     void* cookie;
 };
 
-struct handler_t handlers[NIRQS];
+struct handler handlers[NIRQS];
 
 void isr_handler() {
-    // uint32_t irqs = vic_load_irqs();
-    // for (uint32_t i=0 ; i<32 ; i++) {
-    //     struct handler_t* handler;
-    //     handler = &handlers[i];
-    //     if (irqs & (1<<i))
-    //         handler->callback(handler->cookie);
-    // }
-    // vic_ack_irqs(irqs);
-    kprintf("Interrupt received!\n");
+    volatile uint32_t* vic_base = (volatile uint32_t*)VIC_BASE_ADDR;
+    uint32_t active_irqs = vic_base[VICIRQSTATUS >> 2];
 
-    return;
+    for (uint32_t i = 0; i < NIRQS; i++) {
+        if (active_irqs & (1 << i)) {
+            struct handler* handler = &handlers[i];
+            if (handler->callback != NULL) {
+                handler->callback(i, handler->cookie);
+            }
+        }
+    }
 }
 /*
  * Enable the given interrupt,
@@ -52,16 +52,23 @@ void irq_enable(uint32_t irq,void(*callback)(uint32_t,void*),void*cookie){
     case UART0_IRQ:
         uart_irq_enable(UART0); 
         mmio_write32((void*)VIC_BASE_ADDR, VICINTENABLE, UART0_IRQ_MASK);
+        handlers[UART0_IRQ].callback = callback;
+        handlers[UART0_IRQ].cookie = cookie;
         break;
     
     case UART1_IRQ:
         uart_irq_enable(UART1); 
         mmio_write32((void*)VIC_BASE_ADDR, VICINTENABLE, UART1_IRQ_MASK);
+        handlers[UART1_IRQ].callback = callback;
+        handlers[UART1_IRQ].cookie = cookie;
         break;
     
     case UART2_IRQ:
         uart_irq_enable(UART2);
         mmio_write32((void*)VIC_BASE_ADDR, VICINTENABLE, UART2_IRQ_MASK);
+        handlers[UART2_IRQ].callback = callback;
+        handlers[UART2_IRQ].cookie = cookie;
+        break;
     default:
         break;
     }
@@ -78,16 +85,22 @@ void irq_disable(uint32_t irq){
     case UART0_IRQ:
         uart_irq_disable(UART0); 
         mmio_write32((void*)VIC_BASE_ADDR, VICINTCLEAR, UART0_IRQ_MASK);
+        handlers[UART0_IRQ].callback = NULL;
+        handlers[UART0_IRQ].cookie = NULL;
         break;
     
     case UART1_IRQ:
         uart_irq_disable(UART1); 
         mmio_write32((void*)VIC_BASE_ADDR, VICINTCLEAR, UART1_IRQ_MASK);
+        handlers[UART1_IRQ].callback = NULL;
+        handlers[UART1_IRQ].cookie = NULL;
         break;
     
     case UART2_IRQ:
         uart_irq_disable(UART2);
         mmio_write32((void*)VIC_BASE_ADDR, VICINTCLEAR, UART2_IRQ_MASK);
+        handlers[UART2_IRQ].callback = NULL;
+        handlers[UART2_IRQ].cookie = NULL;
     default:
         break;
     }

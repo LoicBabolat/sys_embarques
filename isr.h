@@ -80,6 +80,8 @@ void wfi(void);
  */
 void irq_enable(uint32_t irq,void(*callback)(uint32_t,void*),void*cookie);
 
+void irq_clear(uint32_t irq);
+
 /*
  * Disable the given interrupt,
  * like UART0_IRQ

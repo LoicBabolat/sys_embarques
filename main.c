@@ -57,8 +57,11 @@ void da_vinci_callback(char* line) {
     kprintf("\r\n");
 }
 
-void test_callback(uint32_t irq, void* cookie) {
-  kprintf("Test callback called :%d\n", irq);
+void callback(uint32_t irq, void* cookie) {
+  uint8_t c;
+  uart_receive(UART0, (uint8_t*)c);
+  kprintf("Received char: %c\r\n", c);
+  console_echo(c);
 }
 
 /**
@@ -78,9 +81,7 @@ void _start() {
   console_init(da_vinci_callback);
 
   irqs_setup();
-
-  irq_enable(UART0_IRQ, test_callback, NULL);
-
+  irq_enable(UART0_IRQ, callback, "test");
   irqs_enable();
 
   // int cycleCounter = 0;
@@ -99,7 +100,6 @@ void _start() {
     //   }
     // }
     // cycleCounter++;
-
     wfi();
 
     // uint8_t c;
