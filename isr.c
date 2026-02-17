@@ -38,8 +38,10 @@ void isr_handler() {
             if (handler->callback != NULL) {
                 handler->callback(i, handler->cookie);
             }
+            irq_clear(i);
         }
     }
+
 }
 /*
  * Enable the given interrupt,
@@ -105,3 +107,22 @@ void irq_disable(uint32_t irq){
         break;
     }
 };
+
+void irq_clear(uint32_t irq) {
+    switch (irq)
+    {
+    case UART0_IRQ:
+        uart_irq_clear(UART0); 
+        break;
+    
+    case UART1_IRQ:
+        uart_irq_clear(UART1); 
+        break;
+    
+    case UART2_IRQ:
+        uart_irq_clear(UART2);
+        break;
+    default:
+        break;
+    }
+}
