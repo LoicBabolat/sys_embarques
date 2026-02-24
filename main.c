@@ -44,8 +44,6 @@ void da_vinci_callback(char *line)
   int original_row, original_col;
   cursor_position(&original_row, &original_col);
 
-  cursor_at(original_row + 1, 1);
-
   kprintf("Da Vinci says: ");
 
   int length = 0;

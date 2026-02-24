@@ -241,4 +241,8 @@ Les adresse sont donnée à la slide 139 de ce [document](../Docs/DUI0225D_versa
 Ensuite il faut faire la même qui a été faite pour le uart, c'est à dire enable les interrupt au niveau du timer. Pour cela, il faut utiliser la document du timer ([ici](../Docs/ARM-Dual-Timer-Module-SP804-DDI0271.pdf)), notamment à la page 34 pour la liste des registres de ce module.
 Les registre qui nous intéressent sont Timer1Control (pour enable le module et pour enable l'interrupt), le TimerXIntClr pour clear l'interrupt après un interrupt (comme pour uart), et les TimerXRIS et TimerXMIS pour read les interrupt, raw pour TimerXRIS et masked pour TimerXMIS.
 
-Dans Timer1Control, nous dévons let bit 7 a 1 pour enable le module, et le bit 5 à 1 pour enable les interrupt/
+Dans Timer1Control, nous dévons let bit 7 a 1 pour enable le module, et le bit 5 à 1 pour enable les interrupt
+
+Mon but est de créer un ajout qui incrémente à chaque millisecond, et afficher ce timer seulement lorsque on appuie sur `enter`. 
+Pour ça, j'ai mis le timer en mode periodic en mettant le bit 6 du TimerXControl à 1. Grâce à ce mode je peux définir un TimerXLoad, le nombre que je mets dans ce registre sera décrémenté à chaque tour d'horloge et déclenchera un interrupt lorsqu'il atteind 0, puis recommence. En me basant sur la fonction wait défini dans le main, j'en déduit que 1000000 de tour d'horloge équivaut à 1 seconde, donc pour avoir un counter qui incrémente chaque millisecond je défini TimerXLoad à 1000.
+Ensuite j'ai défini une fonction display_time dans le fichier console.c pour afficher le temps courant en fin de ligne.

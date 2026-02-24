@@ -82,16 +82,14 @@ void irq_enable(uint32_t irq, void (*callback)(uint32_t, void *), void *cookie)
         break;
 
     case TIMER0_IRQ:
-        timer_irq_enable(TIMER0);
-        timer_irq_enable(TIMER1);
+        timer_irq_enable(TIMER0, TIMER1);
         mmio_write32((void *)VIC_BASE_ADDR, VICINTENABLE, TIMER0_IRQ_MASK);
         handlers[TIMER0_IRQ].callback = callback;
         handlers[TIMER0_IRQ].cookie = cookie;
         break;
 
     case TIMER2_IRQ:
-        timer_irq_enable(TIMER2);
-        timer_irq_enable(TIMER3);
+        timer_irq_enable(TIMER2, TIMER3);
         mmio_write32((void *)VIC_BASE_ADDR, VICINTENABLE, TIMER2_IRQ_MASK);
         handlers[TIMER2_IRQ].callback = callback;
         handlers[TIMER2_IRQ].cookie = cookie;
@@ -131,16 +129,14 @@ void irq_disable(uint32_t irq)
         handlers[UART2_IRQ].cookie = NULL;
 
     case TIMER0_IRQ:
-        timer_irq_disable(TIMER0);
-        timer_irq_disable(TIMER1);
+        timer_irq_disable(TIMER0, TIMER1);
         mmio_write32((void *)VIC_BASE_ADDR, VICINTCLEAR, TIMER0_IRQ_MASK);
         handlers[TIMER0_IRQ].callback = NULL;
         handlers[TIMER0_IRQ].cookie = NULL;
         break;
 
     case TIMER2_IRQ:
-        timer_irq_disable(TIMER2);
-        timer_irq_disable(TIMER3);
+        timer_irq_disable(TIMER2, TIMER3);
         mmio_write32((void *)VIC_BASE_ADDR, VICINTCLEAR, TIMER2_IRQ_MASK);
         handlers[TIMER2_IRQ].callback = NULL;
         handlers[TIMER2_IRQ].cookie = NULL;
