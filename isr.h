@@ -40,13 +40,13 @@
  *       UART0 IRQ = 12
  */
 #define UART0_IRQ 12
-#define UART0_IRQ_MASK (1<<UART0_IRQ)
+#define UART0_IRQ_MASK (1 << UART0_IRQ)
 
 #define UART1_IRQ 13
-#define UART1_IRQ_MASK (1<<UART1_IRQ)
+#define UART1_IRQ_MASK (1 << UART1_IRQ)
 
 #define UART2_IRQ 14
-#define UART2_IRQ_MASK (1<<UART2_IRQ)
+#define UART2_IRQ_MASK (1 << UART2_IRQ)
 
 /*
  * Timers:
@@ -54,17 +54,16 @@
  *       TIMER(0&1) IRQ = 4
  */
 #define TIMER3_IRQ 5
-#define TIMER3_IRQ_MASK (1<<TIMER3_IRQ_MASK)
+#define TIMER3_IRQ_MASK (1 << TIMER3_IRQ_MASK)
 
 #define TIMER2_IRQ 5
-#define TIMER2_IRQ_MASK (1<<TIMER2_IRQ_MASK)
+#define TIMER2_IRQ_MASK (1 << TIMER2_IRQ_MASK)
 
 #define TIMER1_IRQ 4
-#define TIMER1_IRQ_MASK (1<<TIMER1_IRQ_MASK)
+#define TIMER1_IRQ_MASK (1 << TIMER1_IRQ_MASK)
 
 #define TIMER0_IRQ 4
-#define TIMER0_IRQ_MASK (1<<TIMER0_IRQ_MASK)
-
+#define TIMER0_IRQ_MASK (1 << TIMER0_IRQ_MASK)
 
 /*
  * VIC behavior:
@@ -78,9 +77,7 @@ void wfi(void);
  * Enable the given interrupt,
  * like UART0_IRQ
  */
-void irq_enable(uint32_t irq,void(*callback)(uint32_t,void*),void*cookie);
-
-void irq_clear(uint32_t irq);
+void irq_enable(uint32_t irq, void (*callback)(uint32_t, void *), void *cookie);
 
 /*
  * Disable the given interrupt,
