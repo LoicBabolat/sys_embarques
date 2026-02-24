@@ -84,7 +84,7 @@ void _start()
 
   check_memory();
 
-  console_init(da_vinci_callback);
+  console_init(da_vinci_callback, TIMER0_IRQ);
 
   irqs_setup();
   irq_enable(UART0_IRQ, uart_rx_handler, NULL);

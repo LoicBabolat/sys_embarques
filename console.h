@@ -2,17 +2,17 @@
 #define _CONSOLE_H_
 
 /*
- * Terminal Size: 
+ * Terminal Size:
  *   - rows are horizontal
  *   - columns are vertical
- * 
+ *
  * *Nota Bene:* you must choose values for the ncols and nrows
  * that match your Linux terminal window size. You can normally
  * see that in the window's menus. A typical size is 80x24 or
  * 80x43 in the (ncols,nrows) format.
- * 
- * Important: some terminal emulation emulate a wrap-around policy 
- * at the end of a line rather than blocking the cursor. 
+ *
+ * Important: some terminal emulation emulate a wrap-around policy
+ * at the end of a line rather than blocking the cursor.
  * If it is the case, we suggest that you use a smaller
  * ncols, like 79 instead of 80, to avoid this wrapping-around policy.
  */
@@ -33,14 +33,14 @@
 #define WHITE 37
 
 // the following colors are for the background
-#define BG_BLACK (BLACK+10)
-#define BG_RED (RED+10)
-#define BG_GREEN (GREEN+10)
-#define BG_YELLOW (YELLOW+10)
-#define BG_BLUE (BLUE+10)
-#define BG_MAGENTA (MAGENTA+10)
-#define BG_CYAN (CYAN+10)
-#define BG_WHITE (WHITE+10)
+#define BG_BLACK (BLACK + 10)
+#define BG_RED (RED + 10)
+#define BG_GREEN (GREEN + 10)
+#define BG_YELLOW (YELLOW + 10)
+#define BG_BLUE (BLUE + 10)
+#define BG_MAGENTA (MAGENTA + 10)
+#define BG_CYAN (CYAN + 10)
+#define BG_WHITE (WHITE + 10)
 
 #define MAX_STRING_LENGTH 80
 
@@ -54,15 +54,15 @@ void cursor_up();
 
 /*
  * Function to move the cursor to the given coordinates
- */ 
+ */
 void cursor_at(int row, int col);
 
 /*
- * Functions to obtain the current cursor position 
+ * Functions to obtain the current cursor position
  */
-void cursor_position(int* row, int* col);
+void cursor_position(int *row, int *col);
 
-/* 
+/*
  * Functions to hide/show the terminal cursor
  */
 void cursor_hide();
@@ -82,13 +82,13 @@ void console_clear();
 /*
  * Initializes the console, giving the callback
  * to call for each line entered on the keyboard.
- * A line is a C string but contains only ASCII 
- * characters ([32-126]), as a C string it is 
+ * A line is a C string but contains only ASCII
+ * characters ([32-126]), as a C string it is
  * terminated by a '\0'.
- * A line is validated by the end user by hitting 
+ * A line is validated by the end user by hitting
  * the key `Enter`.
  */
-void console_init(void (*callback)(char*));
+void console_init(void (*callback)(char *), uint32_t timer);
 
 /*
  * Call this function with every byte read from the "keyboard".

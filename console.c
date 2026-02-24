@@ -1,6 +1,10 @@
 #include "main.h"
 #include "uart.h"
 #include "console.h"
+#include "timer.h"
+#include "utils.h"
+
+uint32_t timer_irq = 0;
 
 int rowPos = 1, colPos = 1;
 
@@ -9,6 +13,19 @@ uint8_t escMode = 0; // 0: normal, 1: received an esc char, 2: received an esc c
 char line_buffer[80];
 int string_pos = 0;
 void (*line_callback)(char *) = NULL;
+
+void display_time()
+{
+    uint32_t ms0 = get_timer_ms(timer_irq);
+
+    int initColPos = colPos;
+
+    int string_len = string_length("Timer:  ms", MAX_STRING_LENGTH) + count_digits(ms0);
+    cursor_at(rowPos, NCOLS - string_len);
+    kprintf("Timer: %d ms", ms0);
+
+    cursor_at(rowPos + 1, initColPos);
+}
 
 void cursor_left()
 {
@@ -91,11 +108,10 @@ void console_newline(uint8_t row)
     cursor_at(row, 3);
 }
 
-void console_init(void (*callback)(char *))
+void console_init(void (*callback)(char *), uint32_t timer)
 {
+    timer_irq = timer;
     line_callback = callback;
-    // cursor_hide();
-    // echo_cursor();
     console_clear();
 
     console_newline(rowPos);
@@ -139,20 +155,18 @@ void console_echo(uint8_t byte)
         }
         else if (byte == 13)
         { // Enter key
-            kprintf("\r\n");
-            rowPos++;
-            colPos = 1;
+            cursor_at(rowPos + 1, 1);
 
             // Null-terminate the line
             line_buffer[string_pos] = '\0';
             string_pos = 0;
 
+            display_time();
             if (line_callback)
             {
                 line_callback(line_buffer);
             }
 
-            echo_cursor();
             console_newline(rowPos + 1);
         }
         else if (byte == 127 || byte == 8)
