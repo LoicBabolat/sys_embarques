@@ -4,6 +4,7 @@
 #include "isr.h"
 #include "isr-mmio.h"
 #include "ring_buffer.h"
+#include "timer.h"
 
 /*
  * Define ECHO_ZZZ to have a periodic reminder that this code is polling
@@ -89,6 +90,7 @@ void _start()
 
   irqs_setup();
   irq_enable(UART0_IRQ, uart_rx_handler, NULL);
+  irq_enable(TIMER0_IRQ, timer_handler, NULL);
   irqs_enable();
 
   while (1)

@@ -225,3 +225,20 @@ Si on dépasse, alors on passe la main à la fonction panic qui doit mettre en v
 	1. UART -> vérifier que UART demande bien l'interrupt avant de passer à la suite
 	2. VIC -> Pareil que UART
 	3. CPU
+
+
+
+
+# Week 4
+
+
+
+# Timer Interrupt
+
+J'ajoute l'adresse de base des timer dans mon fichier timer.h.
+Les adresse sont donnée à la slide 139 de ce [document](../Docs/DUI0225D_versatile_application_baseboard_arm926ej_s_ug-1.pdf).
+
+Ensuite il faut faire la même qui a été faite pour le uart, c'est à dire enable les interrupt au niveau du timer. Pour cela, il faut utiliser la document du timer ([ici](../Docs/ARM-Dual-Timer-Module-SP804-DDI0271.pdf)), notamment à la page 34 pour la liste des registres de ce module.
+Les registre qui nous intéressent sont Timer1Control (pour enable le module et pour enable l'interrupt), le TimerXIntClr pour clear l'interrupt après un interrupt (comme pour uart), et les TimerXRIS et TimerXMIS pour read les interrupt, raw pour TimerXRIS et masked pour TimerXMIS.
+
+Dans Timer1Control, nous dévons let bit 7 a 1 pour enable le module, et le bit 5 à 1 pour enable les interrupt/

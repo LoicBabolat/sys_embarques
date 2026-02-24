@@ -54,16 +54,16 @@
  *       TIMER(0&1) IRQ = 4
  */
 #define TIMER3_IRQ 5
-#define TIMER3_IRQ_MASK (1 << TIMER3_IRQ_MASK)
+#define TIMER3_IRQ_MASK (1 << TIMER3_IRQ)
 
 #define TIMER2_IRQ 5
-#define TIMER2_IRQ_MASK (1 << TIMER2_IRQ_MASK)
+#define TIMER2_IRQ_MASK (1 << TIMER2_IRQ)
 
 #define TIMER1_IRQ 4
-#define TIMER1_IRQ_MASK (1 << TIMER1_IRQ_MASK)
+#define TIMER1_IRQ_MASK (1 << TIMER1_IRQ)
 
 #define TIMER0_IRQ 4
-#define TIMER0_IRQ_MASK (1 << TIMER0_IRQ_MASK)
+#define TIMER0_IRQ_MASK (1 << TIMER0_IRQ)
 
 /*
  * VIC behavior:
@@ -78,6 +78,8 @@ void wfi(void);
  * like UART0_IRQ
  */
 void irq_enable(uint32_t irq, void (*callback)(uint32_t, void *), void *cookie);
+
+void irq_clear(uint32_t irq);
 
 /*
  * Disable the given interrupt,
