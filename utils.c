@@ -22,3 +22,16 @@ int count_digits(int num)
     }
     return count;
 }
+
+// Compare two strings for equality up to a given length
+int streq(char *a, char *b, int len)
+{
+    if (len < 1)
+        return 0;
+    for (int i = 0; i < len; i++)
+    {
+        if (a[i] != b[i])
+            return 0;
+    }
+    return 1;
+}

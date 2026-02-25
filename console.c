@@ -3,6 +3,7 @@
 #include "console.h"
 #include "timer.h"
 #include "utils.h"
+#include "console_cmd.h"
 
 uint32_t timer_irq = 0;
 
@@ -11,6 +12,7 @@ int rowPos = 1, colPos = 1;
 uint8_t escMode = 0; // 0: normal, 1: received an esc char, 2: received an esc char followed by a [ char
 
 char line_buffer[80];
+char cmd_end_pos = 0;
 int string_pos = 0;
 void (*line_callback)(char *) = NULL;
 
@@ -39,12 +41,12 @@ void cursor_right()
 
 void cursor_down()
 {
-    // cursor_at(rowPos + 1, colPos);
+    cursor_at(rowPos + 1, colPos);
 }
 
 void cursor_up()
 {
-    // cursor_at(rowPos - 1, colPos);
+    cursor_at(rowPos - 1, colPos);
 }
 
 void cursor_at(int row, int col)
@@ -108,10 +110,9 @@ void console_newline(uint8_t row)
     cursor_at(row, 3);
 }
 
-void console_init(void (*callback)(char *), uint32_t timer)
+void console_init(uint32_t timer)
 {
     timer_irq = timer;
-    line_callback = callback;
     console_clear();
 
     console_newline(rowPos);
@@ -124,10 +125,10 @@ void console_echo(uint8_t byte)
         switch (byte)
         {
         case 65:
-            cursor_up();
+            // cursor_up();
             break;
         case 66:
-            cursor_down();
+            // cursor_down();
             break;
         case 67:
             cursor_right();
@@ -162,10 +163,8 @@ void console_echo(uint8_t byte)
             string_pos = 0;
 
             display_time();
-            if (line_callback)
-            {
-                line_callback(line_buffer);
-            }
+            exec_cmd(line_buffer, cmd_end_pos);
+            cmd_end_pos = 0;
 
             console_newline(rowPos + 1);
         }
@@ -173,6 +172,8 @@ void console_echo(uint8_t byte)
         { // Backspace
             if (string_pos > 0)
             {
+                if (string_pos == (cmd_end_pos + 1) && cmd_end_pos != 0)
+                    cmd_end_pos = 0;
                 string_pos--;
                 colPos--;
                 kprintf("\b \b");
@@ -182,7 +183,10 @@ void console_echo(uint8_t byte)
         { // Printable character
             if (string_pos < MAX_STRING_LENGTH - 1)
             {
+                if (cmd_end_pos == 0 && byte == 32)
+                    cmd_end_pos = string_pos;
                 line_buffer[string_pos++] = byte;
+
                 kprintf("%c", byte);
                 colPos++;
             }

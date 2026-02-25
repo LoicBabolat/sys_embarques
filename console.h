@@ -1,6 +1,8 @@
 #ifndef _CONSOLE_H_
 #define _CONSOLE_H_
 
+#include <stdint.h>
+
 /*
  * Terminal Size:
  *   - rows are horizontal
@@ -88,7 +90,7 @@ void console_clear();
  * A line is validated by the end user by hitting
  * the key `Enter`.
  */
-void console_init(void (*callback)(char *), uint32_t timer);
+void console_init(uint32_t timer);
 
 /*
  * Call this function with every byte read from the "keyboard".

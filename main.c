@@ -39,27 +39,6 @@ void check_memory()
     panic();
 }
 
-void da_vinci_callback(char *line)
-{
-  int original_row, original_col;
-  cursor_position(&original_row, &original_col);
-
-  kprintf("Da Vinci says: ");
-
-  int length = 0;
-  while (line[length] != '\0' && length < MAX_STRING_LENGTH)
-  {
-    length++;
-  }
-
-  for (int i = length - 1; i >= 0; i--)
-  {
-    kprintf("%c", line[i]);
-  }
-
-  kprintf("\r\n");
-}
-
 void callback(uint32_t irq, void *cookie)
 {
   uint8_t c;
@@ -84,7 +63,7 @@ void _start()
 
   check_memory();
 
-  console_init(da_vinci_callback, TIMER0_IRQ);
+  console_init(TIMER0_IRQ);
 
   irqs_setup();
   irq_enable(UART0_IRQ, uart_rx_handler, NULL);
