@@ -4,6 +4,7 @@
 #include "isr.h"
 #include "isr-mmio.h"
 #include "ring_buffer.h"
+#include "stream.h"
 #include "timer.h"
 
 /*
@@ -31,6 +32,9 @@ void wait()
 
 uint32_t stack_top;
 
+static ring_t uart0_ring;
+static int uart0_stream;
+
 void check_memory()
 {
   void *max = (void *)MEMORY;
@@ -47,11 +51,33 @@ void callback(uint32_t irq, void *cookie)
 
 void process_ring()
 {
-  while (!ring_empty())
-  {
-    uint8_t c = ring_get();
-    console_echo(c);
-  }
+  uint8_t buf[64];
+  int n = stream_read(uart0_stream, buf, sizeof(buf));
+  for (int i = 0; i < n; i++)
+    console_echo(buf[i]);
+}
+
+static void on_uart0_write(void *cookie)
+{
+  uint8_t byte;
+  while (!ring_full(&uart0_ring) && uart_receive(UART0, &byte))
+    stream_write(uart0_stream, &byte, 1);
+
+  stream_set_write_listener(uart0_stream, NULL, NULL);
+}
+
+static void uart0_rx_irq(uint32_t irq, void *cookie)
+{
+  stream_set_write_listener(uart0_stream, on_uart0_write, NULL);
+  uart_irq_clear(irq);
+}
+
+static void on_uart0_rx(void *cookie)
+{
+  uint8_t buf[64];
+  int n = stream_read(uart0_stream, buf, sizeof(buf));
+  for (int i = 0; i < n; i++)
+    console_echo(buf[i]);
 }
 
 /**
@@ -63,18 +89,22 @@ void _start()
 
   check_memory();
 
+  ring_init(&uart0_ring);
+  uart0_stream = stream_open(&uart0_ring);
+  stream_set_read_listener(uart0_stream, on_uart0_rx, NULL);
+
   console_init(TIMER0_IRQ);
 
   irqs_setup();
-  irq_enable(UART0_IRQ, uart_rx_handler, NULL);
+  irq_enable(UART0_IRQ, uart0_rx_irq, NULL);
   irq_enable(TIMER0_IRQ, timer_handler, NULL);
   irqs_enable();
 
   while (1)
   {
-    process_ring();
+    stream_dispatch(uart0_stream);
     irqs_disable();
-    if (ring_empty())
+    if (ring_empty(&uart0_ring))
     {
       wfi();
       irqs_enable();

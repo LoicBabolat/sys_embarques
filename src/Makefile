@@ -12,7 +12,7 @@ BOARD=versatile
 MEMSIZE=612
 
 # Object files to build and link together
-objs= exception.o irq.o startup.o main.o utils.o uart.o timer.o kprintf.o isr.o console.o ring_buffer.o console_cmd.o
+objs= exception.o irq.o startup.o main.o utils.o uart.o timer.o kprintf.o isr.o console.o ring_buffer.o console_cmd.o stream.o
 
 #======================================================================
 # GENERIC PART OF THE MAKEFILE BELOW

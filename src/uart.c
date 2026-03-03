@@ -43,7 +43,7 @@
 
 void uart_irq_enable(void *uart)
 {
-  mmio_write32(uart, UART_IMSC, UART_TXIM | UART_RXIM); // Enable TXIM and RXIM interrupts
+  mmio_write32(uart, UART_IMSC, UART_TXIM | UART_RXIM); // Enable TX and RX interrupts
 };
 
 void uart_irq_disable(void *uart)
@@ -88,21 +88,9 @@ void uart_send_string(void *uart, const unsigned char *s)
 {
   while (*s != '\0')
   {
-    // the following line only works because characters in C
-    // are ASCII characters, encoded on 8 bits.
     uart_send(uart, (uint8_t)*s);
     s++;
   }
-}
-
-void uart_rx_handler(uint32_t irq, void *cookie)
-{
-  uint8_t byte;
-  while (0 != uart_receive(UART0, &byte))
-  {
-    ring_put(byte);
-  }
-  uart_irq_clear(irq);
 }
 
 void uart_irq_clear(uint32_t irq)

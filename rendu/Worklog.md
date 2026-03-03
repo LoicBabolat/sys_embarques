@@ -176,10 +176,6 @@ Le fichier ELF est utilisé pendant le développement pour le débogage et l'ana
 Cette fonciton sert à vérifier si la plus haute adresse utilisé reste inférieur à l'adresse maximum possible dans le système. 
 Si on dépasse, alors on passe la main à la fonction panic qui doit mettre en veille le processeur avant qu'il soit à nouveau accessible, mais pour l'instant elle n'est pas implémentée
 
-# Week 2
-
-
-
 # Week 3
 
 ## A faire
@@ -197,10 +193,6 @@ Si on dépasse, alors on passe la main à la fonction panic qui doit mettre en v
 
 
 
-# Week 4
-
-
-
 # Timer Interrupt
 
 J'ajoute l'adresse de base des timer dans mon fichier timer.h.
@@ -214,3 +206,25 @@ Dans Timer1Control, nous dévons let bit 7 a 1 pour enable le module, et le bit 
 Mon but est de créer un ajout qui incrémente à chaque millisecond, et afficher ce timer seulement lorsque on appuie sur `enter`. 
 Pour ça, j'ai mis le timer en mode periodic en mettant le bit 6 du TimerXControl à 1. Grâce à ce mode je peux définir un TimerXLoad, le nombre que je mets dans ce registre sera décrémenté à chaque tour d'horloge et déclenchera un interrupt lorsqu'il atteind 0, puis recommence. En me basant sur la fonction wait défini dans le main, j'en déduit que 1000000 de tour d'horloge équivaut à 1 seconde, donc pour avoir un counter qui incrémente chaque millisecond je défini TimerXLoad à 1000.
 Ensuite j'ai défini une fonction display_time dans le fichier console.c pour afficher le temps courant en fin de ligne.
+
+## Stream 
+
+J'ai implémenté un système de streams orienté événements pour gérer les E/S UART de manière asynchrone. Le système utilise un ring buffer et des listeners pour découpler les interruptions.
+
+Cependant, je n'ai pas eu le temps d'implémenter complètement la gestion des interruptions TX pour le moment. Le système actuel utilise une approche simplifiée où seul le RX est géré par interruptions, tandis que le TX utilise encore une approche plus basique. Cette implémentation suit le modèle événementiel présenté dans les slides tout en restant fonctionnelle pour les besoins actuels du projet.
+
+## Console
+
+Pour afficher les données, j'utilise simplement une fonction console_echo que j'ai créé, qui affiche les byte passé en paramètre, et regarde si la suite de byte resemble à une command `ESC`, comme `ENTER` ou `DELETE`.
+
+Ensuite j'ai créé dans un autre fichier `console_cmd.c` le gestion des commandes envoyé au terminal. Dans ce fichier je lis la string avant le premier espace et regarde si ça correspond à une commande existante, malheureusement je n'ai pas eu le temps de faire plus de command que la commande `davinci`.
+Donc en testant vous devrier avoir un résultat comme celui ci-dessous :
+
+``` sh
+$ kjk                                                    
+																Timer: 1673 ms 
+Unknown command: 
+$ davinci hello   
+																Timer: 9325 ms 
+Da Vinci says: olleh
+```

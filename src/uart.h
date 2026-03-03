@@ -1,6 +1,8 @@
 #ifndef _UART_H_
 #define _UART_H_
 
+#include "ring_buffer.h"
+
 /**
  * Look at the document describing the Versatile Application Board:
  *
@@ -20,8 +22,6 @@
 void uart_irq_enable(void *uart);
 void uart_irq_disable(void *uart);
 void uart_clear(void *uart);
-
-void uart_rx_handler(uint32_t irq, void *cookie);
 void uart_irq_clear(uint32_t irq);
 
 /*
