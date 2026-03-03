@@ -4,55 +4,51 @@
 
 > What should the configuration of the GNU toolchain and the configuration of the QEMU be correlated ?
 
-GNU Toolchain est ce qui permet de compiler du C et d'utiliser d'autres outils, cependant la GNU toolchain change en fonction de l'architecture du système. Donc si on utilisait différentes configurations, on ne pourrait pas utiliser les outils de la GNU toolchain.
+GNU Toolchain est ce qui permet de compiler du C et d'utiliser d'autres outils lié à l'exécution ou au debug, cependant la GNU toolchain est adaptée en fonction de l'architecture du système. Donc si on utilisait différentes configurations pour GNU et QEMU, on ne pourrait pas utiliser les outils de la GNU toolchain.
 
 --- 
 
 > How are they correlated? What options need to be the same or similar ?
 
-Ils ont besoin d'avoir le même CPU, et d'avoir la même mémoire layout
+La toolchain doit être liée à la board utilisé par QEMU, plus précisément au CPU utilisé (TOOLCHAIN et BOARD/CPU). La taille mémoire doit être la même pour les deux (MEMORY et -DMEMORY). Le CPU doit être le même pour QEMU et GNU (GCPU et QCPU). 
+On peut voir tout cela avec les paramètres utilisé dans la commande pour lancer QEMU. :
 
 ``` C
 $(QEMU) -M $(MACHINE) -cpu $(QCPU) -m $(MEMORY) $(VGA) $(SERIAL) -device loader,file=$(BUILD)/kernel.elf
 ```
 
-Les options 
-
-| Variable | Utilisation dans la GNU toolchain         | Utilisation dans QEMU | Corrélation |
-| -------- | ----------------------------------------- | --------------------- | ----------- |
-| CPU      | Macro dans le code source (-DCPU=$(QCPU)) | -                     | <br>`false` |
-| GCPU     | Flags de compilation (-mcpu=$(GCPU))      | -                     | `false`     |
-| QCPU     | -                                         | -cpu $(QCPU)          | `true`      |
-| MEMSIZE  | Macro dans le code source (-DMEMORY)      | -m $(MEMORY)          | `true`      |
-| MACHINE  | -                                         | -M $(MACHINE)         | `false`     |
-
-
---- 
 
 > Look at the correct linker script for the board `versatile`.
 > Explain the different sections
 > Explain why the linker script is "versatile" specific ?
 > Make sure they are compatible with the memory map
 
-La première section est pour la gestion des exceptions/interruption.
-La 2ème contient le code exécutable des fichiers (.text)
-Le fichier startup.o est placé en premier car il contient le code de démarrage (\_reset\_handler), qui est exécuté dès le début
-La 3ème les variables initialisées (.data)
-La 4ème les variables non initialisées (.bss)
-La taille de cette section est définie par \_bss\_start et \_bss\_end, et elle est alignée sur 16 octets pour une efficacité maximale (comme expliqué dans le commentaire du script)
-La 5ème contient les données temporaires liées à l'exécution des fonctions et des interruptions.
+1. La première section est pour la gestion des exceptions/interruption.  Elle est placée à l'adresse 0x00000000 comme requis par l'architecture ARM et contient les adresses des handlers défini dans `expection.o` (`exception.s` avant compilation)
+2. La 2ème contient le code exécutable des fichiers (.text)
+   Le fichier startup.o est placé en premier car il contient le code de démarrage (\_reset\_handler), qui est exécuté dès que le processeur sort de reset.
+3. La 3ème les variables initialisées (.data)
+4. La 4ème les variables non initialisées (.bss)
+   La taille de cette section est définie par \_bss\_start et \_bss\_end, et elle est alignée sur 16 octets pour une efficacité maximale (comme expliqué dans le commentaire du script)
+5. La 5ème contient les données temporaires liées à l'exécution des fonctions et des interruptions.
+   Elle est placée à la fin de la mémoire (adresse la plus haute) et croît vers le bas (vers les adresses plus basses), comme le requiert l'architecture ARM
 
-Il correspond à la memory map de la board `versatile`.
-[[Système embarqué/HardWare - BareMetal/projet/Docs/DUI0225D_versatile_application_baseboard_arm926ej_s_ug-1.pdf|Lien Doc]] -> Slide 142
+Il est spécifique à verstatile car il doit corresondre à la memory map pour fonctionner, et cette memory map est spécifique à `versatile`, que ce soit pour gérer les vecteur d'erreur ou d'interruption, ou le MMIO pour gérer les périphériques (UART, TIMER, ...)
+On peut le vérifier avec la Doc : [Lien doc](../Docs/DUI0225D_versatile_application_baseboard_arm926ej_s_ug-1.pdf) -> Slide 142
 
-> **Question:** is the amount of SDRAM memory in the makefile correct? 
+> **Question:** is the amount of SDRAM memory in the makefile correct ?
 
-Non, il y a 128MB de SDRAM normalement dans la board versartile, dont 64MB pour le boot. Au lieu de seulement 16KB que nous avons défini dans notre cas
-
+D'après la document page 142 encore une fois, la SDRAM de la board est censé allé de l'adresse 0x00000000 à l'adresse 0x08000000. Donc la taille de la SDRAM est censé être :
+0x08000000 = 134217728 = 128 * 1024² = 128 MiB. 
+Donc la taille de la SDRAM devrait être 128 MiB or nous avons seulement 16KiB dans notre cas. 
+Pour la conversion : [GiB explication](Glossaire#GiB_Explication)
+On peut également trouver l'information page 30 de la documentation : *128MB of 32-bit wide SDRAM*
 
 > **Question:** are the sections in the right place?
 
-Oui, tout est dans le SDRAM, et dans la partie du bottom, celle utilisé pour le Boot.
+**Vérification** :
+- Toutes les sections tiennent dans les 128MB de SDRAM (0x00000000-0x07FF
+- Aucune section ne chevauche une autre
+- Les alignements sont respectés
 
 > **Question:** why are the different flags given to the compiler?
 
@@ -62,7 +58,7 @@ In particular:
     -D$(CPU) -DMEMORY="($(MEMSIZE)*1024)
     ```
 
-Cela indique le CPU et la taille de la mémoire (en octet) pour la toolchain GNU
+Cela indique le CPU et la taille de la mémoire (en Byte au lieu de KiB) pour la toolchain GNU
 
 - what are these flags?
     ```make 
@@ -72,9 +68,8 @@ Cela indique le CPU et la taille de la mémoire (en octet) pour la toolchain GNU
 [nostdlib](https://gcc.gnu.org/onlinedocs/gcc-9.2.0/gcc/Link-Options.html#index-nostdlib)
 Aucune librairie par défaut et aucun startup ne sont passés au linker. Seulement ceux que l'ont spécifies. 
 [ffreestanding](https://gcc.gnu.org/onlinedocs/gcc-9.2.0/gcc/C-Dialect-Options.html#index-ffreestanding-1)
-Lorqu'on cherche à avoir un environnement autonome. Cela d'indiquer au linker que les librairies par défaut ne sont pas disponibles.n
+Lorqu'on cherche à avoir un environnement autonome. Cela d'indiquer au linker que les librairies par défaut ne sont pas disponibles.
 
-See [Language Standards Supported by GCC](https://gcc.gnu.org/onlinedocs/gcc-9.2.0/gcc/Standards.html#Standards), for details of freestanding and hosted environments.
 - what are these flags
     ```make 
     -MT $@ -MMD -MP -MF $(BUILD)/$*.d
@@ -93,9 +88,10 @@ Dans un Makefile, `$@` est une variable automatique qui représente le nom de la
     ```make 
     -include $(wildcard $(BUILD)/*.d)
     ```
-https://www.gnu.org/software/make/manual/make.html#Using-Wildcard-Characters-in-File-Names 
 
-Les char wildcard permette dans des fichier make qui permet de récupérer des fichiers de manière générique. Pour l'utiliser dans les options d'une commande (-include dans ce cas), il faut utiliser la syntaxe $(wildcard ...).
+[Doc](https://www.gnu.org/software/make/manual/make.html#Using-Wildcard-Characters-in-File-Names )
+
+Les char wildcard permette dans des fichier make de récupérer des fichiers de manière générique. Pour l'utiliser dans les options d'une commande (-include dans ce cas), il faut utiliser la syntaxe $(wildcard ...).
 Dans notre cas on inclue tous les fichier qui finisse par .d qui sont dans le build, ce sont les fichiers qui contiennent les dépendance à inclure. Ces fichiers n'existent pas avant la compilation, on peut donc pas les inclure plus tôt.
 
 > **Question:** why are the different flags given to the linker?
@@ -108,62 +104,49 @@ nostdlib dit au linker de ne pas inclure les librairies santard.
 static permet d'inclure les fichier de manière statique, c'est à dire que même les librairies sont compilé et ajouté au binaire final
 
 > **Question:** what is the "-g" flag given to both the compiler and linker?
-
-
 > **Question:** is the "-g" flag necessary to execute the code?
 
-<p style="color:red;">Faire toutes les question de du fichier build de week1 !!</p>
+[Doc GNU](https://gcc.gnu.org/onlinedocs/gcc/Debugging-Options.html#index-g)
+
+Ce flag ajoute des informations que l'on pourra utiliser avec GDB, il n'est pas nécessaire mais le debuggage plus simple.
 
 
 ## Execution
 
 >**Question:** did you understand the exception vector?
 
-
+Ce sont des adresses auxquelles le processeur saute, lorsqu'une exception se produit, il saute à l'exception correspondante. 
+On définit les adresses des handler pour chaque exceptions une par une à partir de l'adresse 0x00000000,  puisque ce fichier est exécuté à cette adresse. Les exceptions sont défini dans cette [Doc](../Docs/DDI01001-ARMv5_Architecture_Reference_Manual.pdf) -> Slide 54. 
+Donc lorsque l'exception se produit, lee processeur saute directement à l'adresse du handler correspondant
 
 >**Question:** did you understand the BSS section initialization?
 
+ C'est la section contenant les variables globales et statiques non initialisées. Elle doit être mise à zéro au démarrage. Dans notre système:
+ 1. Le linker script définit \_\_bss_start\_\_ et \_\_bss_end\_\_
+ 2. Le code de startup (dans startup.s) contient une boucle qui met tous les octets à zéro entre ces deux adresses
+
 >**Question:** did you understand why there is a stack and where it is and
-how it grows?
+>how it grows?
 
-<p style="color:red;">Temporaire !!! </p>
+- Pourquoi: Elle stocke les variables locales, les adresses de retour, et l'état du processeur pendant les appels de fonction et les interruptions
+- Où: Placée à la fin de la mémoire (adresse la plus haute) dans notre linker script
+- Croissance: Elle croît vers le bas (vers les adresses plus basses) - c'est la convention ARM
 
-1. **Exception Vector**
-**Understanding**: Yes, I understand the exception vector. In ARM architectures, the exception vector is a table of addresses that the processor jumps to when specific exceptions or interrupts occur. This is typically located at the start of memory (address 0x00000000 for ARM).
-**Key Points:**
- - The exception vector contains addresses for handlers like Reset, Undefined Instruction, Software Interrupt (SWI), Prefetch Abort, Data Abort, IRQ, and FIQ.
-- In your startup.s file, you likely have a section that defines these vectors, pointing to appropriate handler functions.
-- The Reset vector is particularly important as it's the first code executed when the system starts.
-
-2. **BSS Section Initialization**
-**Understanding**: Yes, I understand the BSS section initialization. The BSS (Block Started by Symbol) section is used for uninitialized global and static variables.
-**Key Points:**
-- The BSS section doesn't occupy space in the binary file but reserves space in memory at runtime.
-- During startup, the BSS section must be initialized to zero. This is typically done by:
-	1. Defining symbols in the linker script (__bss_start__, __bss_end__) to mark the BSS section boundaries.
-	2. Writing assembly code in startup.s to loop through the BSS section and set all bytes to zero.
-- This initialization is crucial because C/C++ standards require global/static variables to be zero-initialized if not explicitly initialized.
-
-2. **Stack - Location, Purpose, and Growth**
-**Understanding**: Yes, I understand the stack's role, location, and growth direction.
-**Key Points:**
-- Purpose: The stack is used for:
-	- Storing local variables and function arguments
-	- Saving return addresses and processor state during function calls
-	- Temporary storage during interrupt handling
-
-- Location:
-	- The stack is typically placed at the end of RAM (highest memory address) in embedded systems.
-	- In your linker script (versatile.ld), you likely have a definition like: `\_stack\_start = ORIGIN(RAM) + LENGTH(RAM);`
-	- The initial stack pointer is set to this address during startup.
-- Growth Direction:
-	- On ARM architectures, the stack grows downward (from high addresses to low addresses).
-	- This is why the stack pointer is initialized to the highest RAM address and decreases as data is pushed onto the stack.
-- Initialization:
-	- In `startup.s`, you'll typically see code that sets the stack pointer (SP) to the predefined `\_stack\_start` address.
-	- Different processor modes (User, FIQ, IRQ, etc.) may have separate stack pointers.
-
-
+``` c
+while (1) {
+    uint8_t c;
+    if (0==uart_receive(UART0,&c))
+      continue;
+    if (c == 13) {
+      uart_send(UART0, '\r');
+      uart_send(UART0, '\n');
+    } else {
+      uart_send(UART0, c);
+    }
+  }
+```
+ 
+  
 > **Question:** explain the above loop.
 
 C'est un boucle infinie. On défini une variable c pour stocké les character que l'on va recevoir avec uart_receive.
@@ -173,8 +156,9 @@ Si la valeur est différente de 13, on envoie la valeur de via uart_send.
 
 > **Question:** what are the bytes flowing back and forth through the UART0? 
 
-Les bytes reçuent sont ceux que l'on rentre par le terminal, ils sont lu un par un.
-Ensuite on renvoie le même character avec uart_send, sauf pour \r qui devient \r\n.
+Les bytes reçuent sont ceux que l'on reçoit après avoir cliqué sur le clavier, qui sont ensuite envoyer par UART, ils sont lu un par un.
+Ensuite on renvoie le byte que l'on veut afficher avec uart_send.
+UART ne sait pas quoi des bytes qu'il reçoit à part les écrire en mémoire, il faut donc lui renvoyer pour qu'il les affiches.
 
 > **Question:** what is the printing of "Zzzz...." telling you? 
 
@@ -185,27 +169,11 @@ Qu'il y a eu 50 millions de tours d'horloge sans que l'on rentre un character no
 
 > **Question:** explain why the `kernel.elf` is larger than the `kernel.bin`
 
-- ELF File (`kernel.elf`)
-	- **Format**: Executable and Linkable Format (ELF)
-	- **Purpose**: Contains debugging information, symbol tables, and metadata
-	- **Size**: Larger because it includes:
-	  - Debugging symbols (function names, variable names, line numbers)
-	  - Symbol tables for linking and debugging
-	  - Section headers and program headers
-	  - Relocation information
-	  - Other metadata needed for debugging and analysis
-
-- Binary File (`kernel.bin`)
-	- **Format**: Raw binary format
-	- **Purpose**: Contains only the executable code and data
-	- **Size**: Smaller because it contains only:
-	  - The actual machine code that will be executed
-	  - Initialized data sections
-	  - No debugging information or metadata
+Le fichier ELF est utilisé pendant le développement pour le débogage et l'analyse, tandis que le fichier binaire est la version optimisée pour l'exécution sur la cible embarquée. La conversion se fait avec objcopy qui supprime toutes les informations non essentielles à l'exécution.
 
 > **Question:** explain the code in the function `check_memory`
 
-Cette fonciton sert à vérifier la dernière la plus haute adresse utilisé reste inférieur à l'adresse maximum possible dans le système. 
+Cette fonciton sert à vérifier si la plus haute adresse utilisé reste inférieur à l'adresse maximum possible dans le système. 
 Si on dépasse, alors on passe la main à la fonction panic qui doit mettre en veille le processeur avant qu'il soit à nouveau accessible, mais pour l'instant elle n'est pas implémentée
 
 # Week 2

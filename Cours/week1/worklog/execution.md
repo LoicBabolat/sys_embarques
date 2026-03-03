@@ -127,9 +127,9 @@ void uart_send(void* uart, uint8_t b);
 We can clearly see that the bytes are flowing through the UART0.
 So this is OK if the character encoding is ASCII.
 
-![ASCII Table](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/worklog/ascii-table.webp)
+![ASCII Table](ascii-table.webp)
 
-![ASCII Extended Table](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/worklog/ascii-extended-table.webp)
+![ASCII Extended Table](ascii-extended-table.webp)
 
 You can find some more explanation 
 [here in french](https://www.ascii-code.com/fr)

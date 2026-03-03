@@ -3,6 +3,25 @@ The **GNU toolchain** is a broad collection of [programming tools](https://en.wi
 
 The GNU toolchain plays a vital role in development of [Linux](https://en.wikipedia.org/wiki/Linux "Linux"), some [BSD](https://en.wikipedia.org/wiki/Berkeley_Software_Distribution "Berkeley Software Distribution") systems, and software for [embedded systems](https://en.wikipedia.org/wiki/Embedded_system "Embedded system"). Parts of the GNU toolchain are also directly used with or [ported](https://en.wikipedia.org/wiki/Porting "Porting") to other platforms such as [Solaris](https://en.wikipedia.org/wiki/Solaris_\(operating_system\) "Solaris (operating system)"), [macOS](https://en.wikipedia.org/wiki/MacOS "MacOS"), [Microsoft Windows](https://en.wikipedia.org/wiki/Microsoft_Windows "Microsoft Windows") (via [Cygwin](https://en.wikipedia.org/wiki/Cygwin "Cygwin") and [MinGW/MSYS/WSL2](https://en.wikipedia.org/wiki/MinGW "MinGW")), [Sony PlayStation Portable](https://en.wikipedia.org/wiki/PlayStation_Portable "PlayStation Portable") (used by [PSP modding scene](https://en.wikipedia.org/wiki/PlayStation_Portable_homebrew "PlayStation Portable homebrew"))[[1]](https://en.wikipedia.org/wiki/GNU_toolchain#cite_note-1) and [Sony PlayStation 3](https://en.wikipedia.org/wiki/PlayStation_3 "PlayStation 3").[[2]](https://en.wikipedia.org/wiki/GNU_toolchain#cite_note-2)
 
+## GiB_Explication
+
+Voir la différence [ici](https://massive.io/fr/transfert-de-fichiers/gb-vs-gib-qui-fait-la-difference/)
+
+| **Unité de mesure**                                                                       | **Octets**                     |
+| ----------------------------------------------------------------------------------------- | ------------------------------ |
+| Kilo-octet (kB)                                                                           | 1,000¹ = 1,000                 |
+| Mégaoctet (MB)                                                                            | 1,000² = 1,000,000             |
+| Gigabyte (GB)                                                                             | 1,000³ = 1,000,000,000         |
+| [Téraoctet (TB)](https://massive.io/fr/transfert-de-fichiers/combien-coute-un-teraoctet/) | 1,000⁴ = 1,000,000,000,000     |
+| Pétaoctet (PB)                                                                            | 1,000⁵ = 1,000,000,000,000,000 |
+
+| **Unité de mesure** | **Octets**                     |
+| ------------------- | ------------------------------ |
+| Kibibyte (KiB)      | 1,024¹ = 1,024                 |
+| Mebibyte (MiB)      | 1,024² = 1,048,576             |
+| Gibibyte (GiB)      | 1,024³ = 1,073,741,824         |
+| Tebibyte (TiB)      | 1,024⁴ = 1,099,511,627,776     |
+| Pebibyte (PiB)      | 1,024⁵ = 1,125,899,906,842,620 |
 ## Byte :
 Today, a byte is almost always 8 bit. However, that [wasn't always the case](http://en.wikipedia.org/wiki/Byte) and there's no "standard" or something that dictates this. Since 8 bits is a convenient number to work with it became the de facto standard.
 
@@ -43,7 +62,7 @@ As a nibble can represent sixteen (24) possible values, a nibble value is often 
 **Noyau de système d'exploitation**
 Un noyau de système d'exploitation, ou simplement noyau, ou kernel en anglais, **est une des parties fondamentales de certains systèmes d'exploitation**. Il gère les ressources de l'ordinateur et permet aux différents composants — matériels et logiciels — de communiquer entre eux.
 
-## Linker Script
+## LinkerScript
 https://www.lhandtech.com/post/le-linker-script-l-art-de-l-organisation-memoire
 Le linker script permet de définir précisément ces espaces et où placer chaque élément de notre programme (variables dans la RAM, code dans la flash…).*
 

@@ -10,7 +10,7 @@ go back to when your memory will not server you well.
 
 # First Sprint
 
-- [Setup](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/worklog/setup.md)
-- [Understanding the build](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/worklog/build.md)
-- [Understanding the execution](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/worklog/execution.md)
-- [Advanced debugging](Système%20embarqué/HardWare%20-%20BareMetal/projet/week1/worklog/debugging.md)
+- [Setup](./setup.md)
+- [Understanding the build](./build.md)
+- [Understanding the execution](./execution.md)
+- [Advanced debugging](./debugging.md)
